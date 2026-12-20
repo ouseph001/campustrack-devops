@@ -77,7 +77,7 @@ Defined in `.env.example`. Copy it to `.env` (never commit `.env`).
 | `FRONTEND_PORT` | Public port of the website | `80` |
 | `CORS_ORIGIN` | Only needed if the frontend is on another origin | empty |
 | `DEMO_EMAIL` | Login email | `ouseph@example.com` |
-| `DEMO_PASSWORD` | Login password | `campus123` (local default only) |
+| `DEMO_PASSWORD` | Login password | `ousephs4` (local default only) |
 
 On the EC2 server the password is set in `~/campustrack/.env` and is not stored in the repository.
 

@@ -30,7 +30,7 @@ docker compose up -d --build
 docker ps
 ```
 
-Check: the tests print `OK`, `docker ps` shows `campustrack-frontend` and `campustrack-backend`. Open http://localhost, log in with `ouseph@example.com` and the `DEMO_PASSWORD` from `.env` (edit `.env` and set one, for example `DEMO_PASSWORD=Campus2026`, then run `docker compose up -d`). Add an assignment, mark attendance, add an exam. Stop with `docker compose down`.
+Check: the tests print `OK`, `docker ps` shows `campustrack-frontend` and `campustrack-backend`. Open http://localhost, log in with `ouseph@example.com` and the `DEMO_PASSWORD` from `.env` (edit `.env` and set one, for example `DEMO_PASSWORD=ousephs4`, then run `docker compose up -d`). Add an assignment, mark attendance, add an exam. Stop with `docker compose down`.
 If port 80 is busy, set `FRONTEND_PORT=8080` in `.env` and use http://localhost:8080.
 
 ## Part 2: GitHub

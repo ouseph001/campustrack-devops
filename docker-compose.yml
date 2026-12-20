@@ -7,7 +7,7 @@ services:
       PORT: ${PORT:-5000}
       CORS_ORIGIN: ${CORS_ORIGIN:-}
       DEMO_EMAIL: ${DEMO_EMAIL:-ouseph@example.com}
-      DEMO_PASSWORD: ${DEMO_PASSWORD:-campus123}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-ousephs4}
     restart: unless-stopped
     # No "ports:" on purpose. The backend is reachable only through the frontend's Nginx.
 

@@ -107,7 +107,7 @@ class CampusTrackApp:
     def __init__(self, env=None):
         env = os.environ if env is None else env
         self.demo_email = env.get("DEMO_EMAIL", "ouseph@example.com").strip().lower()
-        self.demo_password = env.get("DEMO_PASSWORD", "campus123")
+        self.demo_password = env.get("DEMO_PASSWORD", "ousephs4")
         self.cors_origin = env.get("CORS_ORIGIN", "")
         self.db = seed()
         self.tokens = set()
