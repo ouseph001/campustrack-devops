@@ -120,6 +120,6 @@ Required GitHub repository secrets: `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`, `EC
 
 ## Live deployment
 
-- URL: `http://<EC2_PUBLIC_IP>` (replace with the address of your instance)
+- URL: `http://3.24.84.222` (replace with the address of your instance)
 - Only ports 80 (HTTP) and 22 (SSH) are open in the security group.
 - Setup guide: [DEPLOYMENT.md](DEPLOYMENT.md)
