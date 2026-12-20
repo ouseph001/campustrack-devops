@@ -1,0 +1,105 @@
+name: CampusTrack CI/CD
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  # 1. Test the application and smoke-test the containers
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run backend tests
+        working-directory: backend
+        run: python -m unittest discover -s tests -v
+
+      - name: Build containers and smoke test the stack
+        env:
+          FRONTEND_PORT: 8080
+        run: |
+          docker compose up -d --build
+          for i in $(seq 1 20); do
+            curl -fs http://localhost:8080/api/health && break
+            sleep 3
+          done
+          echo "--- API through the Nginx proxy"
+          curl -fsS http://localhost:8080/api/health
+          echo "--- Frontend"
+          curl -fsS http://localhost:8080/ -o /tmp/index.html
+          grep -q "CampusTrack" /tmp/index.html
+          docker compose ps
+          docker compose down -v
+
+  # 2. Build the Docker images and push them to Docker Hub
+  docker-images:
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push backend image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./backend
+          push: true
+          tags: |
+            ${{ secrets.DOCKERHUB_USERNAME }}/campustrack-backend:latest
+            ${{ secrets.DOCKERHUB_USERNAME }}/campustrack-backend:${{ github.sha }}
+
+      - name: Build and push frontend image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./frontend
+          push: true
+          tags: |
+            ${{ secrets.DOCKERHUB_USERNAME }}/campustrack-frontend:latest
+            ${{ secrets.DOCKERHUB_USERNAME }}/campustrack-frontend:${{ github.sha }}
+
+  # 3. Deploy to AWS EC2 over SSH
+  deploy:
+    needs: docker-images
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Copy compose file to EC2
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          source: docker-compose.yml
+          target: /home/${{ secrets.EC2_USER }}/campustrack
+
+      - name: Pull images and restart containers
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            set -e
+            cd ~/campustrack
+            export DOCKERHUB_USERNAME=${{ secrets.DOCKERHUB_USERNAME }}
+            export IMAGE_TAG=${{ github.sha }}
+            docker compose pull
+            docker compose up -d
+            docker image prune -f
+            sleep 5
+            docker ps
+            echo "--- Health check through the frontend container (Nginx -> backend)"
+            docker exec campustrack-frontend wget -qO- http://127.0.0.1/api/health
